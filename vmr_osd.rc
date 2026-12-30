@@ -1,45 +1,10 @@
 /*--------------------------------------------------------------------------------*/
-/* VMR-OSD : On Screen Display application to show last current gains slider move */
-/*--------------------------------------------------------------------------------*/
-/* 'C' Sample Code to use VoicemeeterRemote                  V.Burel (c)2015-2021 */
-/*                                                                                */
-/*  This program example shows                                                    */
-/*  - How to link VoicemeeterRemote.dll                                           */
-/*  - How to Login / logout                                                       */
-/*  - How to use GetParameter Function.                                           */
-/*  - How to display new parameters values.                                       */
-/*  - How to make a borderless application.                                       */
-/*  - How to place application in system tray.                                    */
-/*  - How to get Voicemeeter Application HWND                                     */
-/*  - How to manage all slider gain parameters for OSD                            */
-/*                                                                                */
-/*--------------------------------------------------------------------------------*/
-/*                                                                                */
-/*  COMPILATION DIRECTIVES:                                                       */
-/*                                                                                */
-/*  To compile With Microsoft VC2005 and higher you need to create an empty       */
-/*  Win32 project with the following options :                                    */
-/*  - Configuration Properties / General : Char Set = NOT SET                     */
-/*  - Configuration Properties / C/C++ / Preprocessor : _CRT_SECURE_NO_DEPRECATE  */
-/*                                                                                */
-/*  This source code can be compiled for 32bit or 64 bits targets as well         */
-/*                                                                                */
-/*--------------------------------------------------------------------------------*/
-/*                                                                                */
-/*  LICENSING: VoicemeeterRemote.dll usage is driven by a license agreement       */
-/*             given in VoicemeeterRemoteAPI.pdf or readme.txt                    */
-/*                                                                                */
+/* VMR-OSD Resource Script (v2.0.0)                                               */
 /*--------------------------------------------------------------------------------*/
 
 #include "vmr_osd.h"
 
 100 ICON "vmr_osd.ico"
-
-
-/////////////////////////////////////////////////////////////////////////////
-//
-// Version
-//
 
 1 VERSIONINFO
  FILEVERSION __FILEVERSION__
@@ -50,7 +15,7 @@
 #else
  FILEFLAGS 0x0L
 #endif
- FILEOS 0x0L
+ FILEOS 0x40004L
  FILETYPE 0x1L
  FILESUBTYPE 0x0L
 BEGIN
@@ -67,12 +32,10 @@ BEGIN
             VALUE "OriginalFilename", __ORIGINALFILENAME__
             VALUE "ProductName", __PRODUCTNAME__
             VALUE "ProductVersion", __SZPRODUCTVERSION__
-		END
+        END
     END
     BLOCK "VarFileInfo"
     BEGIN
         VALUE "Translation", 0x0, 1200
     END
 END
-
-

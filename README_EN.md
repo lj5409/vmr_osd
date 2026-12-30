@@ -1,76 +1,61 @@
-# VMR-OSD
+# VMR-OSD (v2.0.0)
 
-On Screen Display application to show gain levels when adjusting Voicemeeter faders.
+[中文文档](README.md)
+
+Lightweight Windows On-Screen Display (OSD) overlay that shows channel name, gain slider, numeric dB readout, and mute status whenever Voicemeeter gains or mutes change via hotkeys or macros.
 
 ## Features
 
 | Feature | Description |
 |---------|-------------|
-| 🎚️ Real-time Level | Display current gain value (dB) when faders change |
-| 🔇 Mute Status | Shows MUTE/UNMUTE state for current channel |
-| 📺 System Tray | Minimizes to system tray, right-click menu |
-| ⚙️ Per-Channel Config | Enable/disable OSD for each Strip and Bus individually |
-| ⏱️ Auto-hide | Automatically hides after 5 seconds of inactivity |
-| 🎮 Game Compatible | Supports overlay display in fullscreen games |
+| Live Gain & dB Readout | 20 Hz polling with smooth slider, 0 dB tick mark, and toggleable numeric dB value |
+| Mute Status Indicator | Clear `MUTE` / `UNMUTE` label with red cursor highlight when muted |
+| Non-Activating Game Overlay | Uses `HWND_TOPMOST` + `SWP_NOACTIVATE` + double-buffered GDI rendering so games never lose focus |
+| System Tray Resident | Left-click to toggle OSD, full right-click configuration menu, single-instance guard, and automatic `TaskbarCreated` icon recovery |
+| Dynamic Channel Toggles | Automatically adapts to Voicemeeter Standard / Banana / Potato and reads custom channel labels |
+| Rich Tray Options | Configure auto-hide delay, window size, screen corner, opacity, Voicemeeter foreground suppression, and Start with Windows |
+| High-DPI Ready | Per-Monitor DPI v2 aware for crisp scaling on 2K/4K displays |
 
-## Supported Versions
+## Supported Voicemeeter Editions
 
-- Voicemeeter (v1) - 3 Strip, 2 Bus
-- Voicemeeter Banana (v2) - 5 Strip, 5 Bus  
-- Voicemeeter 8 / Potato (v3) - 8 Strip, 8 Bus
+- Voicemeeter Standard (v1) — 3 Strips, 2 Buses
+- Voicemeeter Banana (v2) — 5 Strips, 5 Buses
+- Voicemeeter Potato (v3) — 8 Strips, 8 Buses
 
 ## Installation
 
-1. Ensure [Voicemeeter](https://voicemeeter.com/) is installed
-2. Download `vmr_osd.exe` and run it
-3. The program will minimize to system tray
+1. Install [Voicemeeter](https://voicemeeter.com/).
+2. Download `vmr_osd.exe` from [GitHub Releases](https://github.com/lj5409/vmr_osd/releases).
+3. Run `vmr_osd.exe`; it starts minimized in the system tray.
 
 ## Usage
 
-- **Left-click tray icon**: Show/hide OSD window
-- **Right-click tray icon**: Open menu
-  - Show VM-OSD: Display OSD
-  - Hide VM-OSD: Hide OSD
-  - Strip OSD: Toggle OSD for each Strip channel
-  - Bus OSD: Toggle OSD for each Bus channel
-  - Shut Down: Exit program
+- **Left-click tray icon**: Toggle OSD visibility
+- **Right-click tray icon** (or click the visible OSD window): Open menu
+  - **Show OSD / Hide OSD**: Manually show or hide the overlay
+  - **Strip OSD / Bus OSD**: Enable/disable OSD per channel (with custom Voicemeeter labels)
+  - **Auto-Hide Delay**: `1.5s` / `3s` / `5s` / `10s` / `Never Auto-Hide`
+  - **Window Size**: `Compact (88x240)` / `Standard (108x300)` / `Large (132x360)` (DPI-scaled)
+  - **Position**: `Bottom-Right` / `Bottom-Left` / `Top-Right` / `Top-Left`
+  - **Opacity**: `100%` / `90%` / `80%` / `65%`
+  - **Show dB Value**: Toggle numeric dB display
+  - **Hide When Voicemeeter Focused**: Suppress OSD when Voicemeeter is the foreground window
+  - **Start with Windows**: Toggle current-user autostart via `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`
+  - **Exit VMR-OSD**: Close the application
 
-- **Adjust faders**: When Voicemeeter is not in foreground, OSD automatically shows current channel gain
-- **Mute/Unmute**: OSD displays MUTE or UNMUTE status
+## Building & Testing
 
-## Configuration
-
-Config file location: `vmr_osd.ini` (same directory as exe or `%APPDATA%\Voicemeeter\`)
-
-```ini
-[Strip]
-Enable0=1  ; Strip 0 OSD toggle
-Enable1=1
-Enable2=1
-...
-
-[Bus]
-Enable0=1  ; Bus 0 OSD toggle
-Enable1=1
-...
+```bat
+compile.bat
 ```
 
-## Technical Details
+Run unit tests:
 
-- Uses VoicemeeterRemote.dll API to monitor parameter changes
-- Detects fader changes via `VBVMR_IsParametersDirty()`
-- Only displays when Voicemeeter window is not in foreground (to avoid blocking view)
-- 20Hz refresh rate for real-time response
-
-## System Requirements
-
-- Windows 7 or higher
-- Voicemeeter / Voicemeeter Banana / Voicemeeter 8
-
-## Build
-
-Requires Visual Studio or MinGW compiler and VoicemeeterRemote.h header file.
+```bash
+gcc -O2 -Wall -Wextra -Werror tests/test_vmr_osd.c vmr_osd_core.c -lm -o test_vmr_osd
+./test_vmr_osd
+```
 
 ## License
 
-For personal use only. VoicemeeterRemote.dll usage is subject to Voicemeeter's license agreement.
+Source code is licensed under the [MIT License](LICENSE). Usage of `VoicemeeterRemote.h` and `VoicemeeterRemote.dll` remains subject to the VB-Audio Voicemeeter Remote API license agreement.

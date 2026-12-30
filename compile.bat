@@ -1,21 +1,21 @@
 @echo off
-REM Compile vmr_osd for Windows using available compiler
-REM This script tries to use Visual Studio cl.exe first, then falls back to MinGW gcc
+setlocal
+REM Build VMR-OSD v2.0.0 for Windows (Visual Studio cl.exe or MinGW-w64 gcc)
 
-set SRC=vmr_osd.c
-set RES=vmr_osd.res
-set OUT=vmr_osd.exe
+set SRCS=vmr_osd.c vmr_osd_core.c
+set RES=build\vmr_osd.res
+set OUT=build\vmr_osd.exe
+
+if not exist build mkdir build
 
 echo Checking for available compilers...
 
-REM Check for Visual Studio cl.exe
 where cl >nul 2>&1
 if not errorlevel 1 (
     echo Found Visual Studio cl.exe
     goto :vs_compile
 )
 
-REM Check for MinGW gcc
 where gcc >nul 2>&1
 if not errorlevel 1 (
     echo Found MinGW gcc
@@ -23,74 +23,61 @@ if not errorlevel 1 (
 )
 
 echo ERROR: No compiler found!
-echo Please install either:
-echo 1. Visual Studio with C++ development tools
-echo 2. MinGW-w64 (gcc compiler for Windows)
-echo Then run this script again.
-pause
+echo Please install Visual Studio (C++ Desktop workload) or MinGW-w64.
 exit /b 1
 
 :vs_compile
-echo Compiling with Visual Studio cl.exe...
-
-REM Check for rc.exe (resource compiler)
+echo Compiling resources with rc.exe...
 where rc >nul 2>&1
 if errorlevel 1 (
-    echo WARNING: rc.exe not found, using existing .res file if available.
+    echo WARNING: rc.exe not found, building without embedded resources.
+    set RES=
 ) else (
-    echo Compiling resources...
-    rc /fo %RES% vmr_osd.rc
+    rc /nologo /fo %RES% vmr_osd.rc
     if errorlevel 1 (
-        echo Resource compilation failed, using existing .res file if available.
+        echo ERROR: Resource compilation failed.
+        exit /b 1
     )
 )
 
-echo Compiling main program...
-cl /nologo /O2 /MT /W3 /D_CRT_SECURE_NO_DEPRECATE /DUNICODE /D_UNICODE %SRC% %RES% user32.lib kernel32.lib shell32.lib gdi32.lib /link /SUBSYSTEM:WINDOWS /OUT:%OUT%
+echo Compiling %OUT% with MSVC...
+cl /nologo /O2 /MT /W4 /D_CRT_SECURE_NO_DEPRECATE /DUNICODE /D_UNICODE ^
+   %SRCS% %RES% ^
+   user32.lib kernel32.lib shell32.lib gdi32.lib advapi32.lib ^
+   /Fo:build\ /link /SUBSYSTEM:WINDOWS /OUT:%OUT%
 
 if errorlevel 1 (
     echo Compilation failed.
-    pause
     exit /b 1
 )
-
-echo Successfully compiled %OUT% with Visual Studio.
+echo Successfully built %OUT% with MSVC.
 goto :end
 
 :mingw_compile
-echo Compiling with MinGW gcc...
-
-REM Check if .res file exists, if not try to compile it
-if exist %RES% (
-    echo Using existing resource file %RES%
+echo Compiling resources with windres...
+where windres >nul 2>&1
+if errorlevel 1 (
+    echo WARNING: windres not found, building without embedded resources.
+    set RES=
 ) else (
-    echo Checking for windres (MinGW resource compiler)...
-    where windres >nul 2>&1
-    if not errorlevel 1 (
-        echo Compiling resources with windres...
-        windres vmr_osd.rc -O coff -o %RES%
-        if errorlevel 1 (
-            echo Resource compilation failed, continuing without resources...
-            set RES=
-        )
-    ) else (
-        echo WARNING: windres not found, compiling without resources...
-        set RES=
+    windres vmr_osd.rc -O coff -o %RES%
+    if errorlevel 1 (
+        echo ERROR: Resource compilation failed.
+        exit /b 1
     )
 )
 
-echo Compiling main program...
-gcc -O2 -mwindows -DUNICODE -D_UNICODE -D_CRT_SECURE_NO_DEPRECATE %SRC% %RES% -o %OUT% -luser32 -lkernel32 -lshell32 -lgdi32
+echo Compiling %OUT% with MinGW-w64...
+gcc -O2 -Wall -Wextra -mwindows -DUNICODE -D_UNICODE -D_CRT_SECURE_NO_DEPRECATE ^
+    %SRCS% %RES% -o %OUT% ^
+    -luser32 -lkernel32 -lshell32 -lgdi32 -ladvapi32 -lm
 
 if errorlevel 1 (
     echo Compilation failed.
-    pause
     exit /b 1
 )
-
-echo Successfully compiled %OUT% with MinGW gcc.
+echo Successfully built %OUT% with MinGW-w64.
 
 :end
-echo.
-echo Done! You can run %OUT% to test the program.
-pause
+echo Done! Output binary: %OUT%
+endlocal

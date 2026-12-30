@@ -1,0 +1,22 @@
+# Build outputs
+build/
+*.exe
+*.res
+*.o
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.lib
+
+# Local runtime config & debug logs
+vmr_osd.ini
+*.log
+
+# IDE / OS
+.vscode/
+.vs/
+*.user
+*.suo
+Thumbs.db
+.DS_Store
